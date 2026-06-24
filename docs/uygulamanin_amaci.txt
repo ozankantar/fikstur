@@ -1,0 +1,16 @@
+Uygulamanın Amacı
+
+Kullanıcının izlemek istediği futbol maç veya maçlarını TV'den ya da başka bir platformdan izlemek için saatlerini kaçırmamasını sağlamak.
+
+Uygulama sadece tek takım takibiyle sınırlı değildir.
+Kullanıcı takım, lig, turnuva veya belirli maçları takip edebilir.
+
+Temel değer:
+- Maç saatlerini doğru timezone ile göstermek
+- Kullanıcıya zamanında hatırlatma yapmak
+- Widget ile yaklaşan maçı hızlıca göstermek
+- Maç saati değişikliği, erteleme, iptal gibi kritik durumlarda kullanıcıyı bilgilendirmek
+
+Uygulama telefon takvimine bağlı bir takvim uygulaması değildir.
+Kendi hatırlatma, alarm, bildirim ve widget sistemiyle çalışır.
+

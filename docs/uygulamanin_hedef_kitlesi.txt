@@ -1,0 +1,27 @@
+Uygulamanın Hedef Kitlesi
+
+TV'den veya dijital platformlardan futbol izlemeyi seven kullanıcılar.
+
+Hedef kullanıcı grupları:
+- Takımının maçlarını kaçırmak istemeyen kullanıcılar
+- Birden fazla takım veya lig takip eden futbol izleyicileri
+- Dünya Kupası, Avrupa Şampiyonası, Şampiyonlar Ligi gibi turnuvaları takip eden kullanıcılar
+- Sadece belirli önemli maçları takip etmek isteyen kullanıcılar
+- Derbi veya özel maçlar için birden fazla hatırlatma kurmak isteyen kullanıcılar
+- Widget üzerinden hızlıca sıradaki maçı görmek isteyen kullanıcılar
+
+Uygulama kadın, erkek, genç ve çocuk futbol izleyicilerini kapsayan geniş bir kullanıcı kitlesine hitap eder.
+
+Kullanıcıların teknik bilgiye sahip olması beklenmez.
+Bu nedenle arayüz sade, yönlendirmeler açık ve ayarlar anlaşılır olmalıdır.
+
+Uygulama uluslararası turnuvaları kapsadığı için çoklu dil desteği başlangıçtan itibaren gereklidir.
+Başlangıç dilleri:
+- Türkçe
+- İngilizce
+- Fransızca
+- Rusça
+- Arapça
+- Almanca
+
+Sistem dili desteklenmiyorsa İngilizce kullanılmalıdır.

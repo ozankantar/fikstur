@@ -1,0 +1,720 @@
+Teknik Talepler ve Sistem Kuralları
+
+Teknoloji Kararı
+
+Mobil uygulamalar native geliştirilecektir.
+
+iOS:
+- Swift
+- SwiftUI
+- WidgetKit
+- ActivityKit / Live Activities / Dynamic Island
+
+Android:
+- Kotlin
+- Jetpack Compose
+- Android App Widgets
+- Android notification/alarm altyapısı
+
+Bu kararın sebebi:
+- Widget davranışları platforma özeldir.
+- iOS Live Activities ve Dynamic Island doğrudan native entegrasyon ister.
+- Android widget, alarm ve bildirim davranışları platforma özeldir.
+- Abonelik, bildirim, timezone ve özel alarm sesi gibi kritik konular native tarafta daha güvenilir yönetilir.
+
+Backend ayrı bir API olarak geliştirilecektir.
+Mobil uygulamalar API-Football'a doğrudan bağlanmayacak, kendi backend API'mizi kullanacaktır.
+
+Backend teknolojisi:
+- Node.js
+- NestJS
+- PostgreSQL
+- Redis
+- BullMQ
+- Elasticsearch veya OpenSearch
+
+PostgreSQL ana ilişkisel veritabanı olacaktır.
+Redis cache ve job altyapısı için kullanılacaktır.
+BullMQ queue/job sistemi olarak kullanılacaktır.
+
+BullMQ kullanım alanları:
+- API-Football sync jobları
+- Fixture güncelleme jobları
+- Silent push gönderim jobları
+- Bildirim gruplama jobları
+- Abonelik doğrulama jobları
+- Maç değişikliğinde alarm/canlı geri sayım yeniden planlama işleri
+- Retry/backoff süreçleri
+
+Log altyapısı ayrı tasarlanacaktır.
+Loglar ana uygulama veritabanından bağımsız tutulmalıdır.
+Elasticsearch veya OpenSearch log sorgulama, hata analizi ve operasyonel izleme için kullanılacaktır.
+
+Loglanacak ana olaylar:
+- API-Football sync logları
+- Fixture değişiklik logları
+- Bildirim gönderim logları
+- Silent push logları
+- Canlı maç geri sayımı başlatma/güncelleme/kapatma logları
+- Abonelik doğrulama logları
+- Apple/Google giriş logları
+- Hata logları
+- Admin aksiyon logları
+
+Bildirim gönderim logları sorgulanabilir olmalıdır.
+Hangi kullanıcıya, hangi maç için, hangi kanaldan, hangi bildirim gönderildiği görülebilmelidir.
+
+Admin panel geliştirilecektir.
+Admin panel nihai ürünün parçasıdır.
+
+Admin panelde bulunması gerekenler:
+- API-Football sync durumları
+- Manuel sync tetikleme
+- Competition listesi
+- apiFootballType görüntüleme
+- Fixture/maç detayları
+- Fixture değişiklik geçmişi
+- Bildirim gönderim logları
+- Silent push logları
+- Kullanıcı abonelik durumu görüntüleme
+- Kullanıcı takip/hatırlatma inceleme
+- Hata logları
+- API-Football kota/rate limit durumu
+
+
+Localization ve Arapça RTL
+
+Uygulama V1'den itibaren localization altyapısıyla geliştirilecektir.
+Başlangıç dilleri:
+- Türkçe
+- İngilizce
+- Fransızca
+- Rusça
+- Arapça
+- Almanca
+
+Teknik kurallar:
+- Kullanıcıya görünen tüm metinler localization dosyalarından gelmelidir.
+- Kod içinde sabit kullanıcı metni bulunmamalıdır.
+- Sistem dili destekleniyorsa uygulama o dille açılır.
+- Sistem dili desteklenmiyorsa İngilizce fallback kullanılır.
+- Kullanıcı uygulama içinden dili değiştirebilir.
+- Arapça için RTL layout desteği zorunludur.
+- SwiftUI ve Jetpack Compose ekranları RTL yön değişimine uyumlu tasarlanmalıdır.
+- Widget metinleri ve düzeni RTL desteğiyle test edilmelidir.
+- Live Activities / Dynamic Island metinleri Arapça ve RTL için test edilmelidir.
+- Push notification, local notification ve alarm metinleri localization dosyalarından üretilmelidir.
+- Paylaşım mesajları kullanıcının seçili uygulama diline göre oluşturulmalıdır.
+- Tarih/saat formatları cihaz locale ayarına göre formatlanmalıdır.
+- Timezone hesaplaması cihaz timezone'una göre yapılmaya devam eder.
+
+
+Performans
+
+Uygulama çok akıcı ve hızlı çalışmalıdır.
+Kullanıcı takımı/turnuvayı seçtikten sonra ilgili takip verileri cache'e alınmalıdır.
+Widget cache üzerinden çalışmalıdır.
+Gereksiz sunucu isteklerinden kaçınılmalıdır.
+
+
+Saat ve Timezone
+
+Maç saatleri UTC olarak saklanmalıdır.
+Kullanıcıya gösterilecek saat cihazın timezone'una göre hesaplanmalıdır.
+Kullanıcının timezone bilgisi mobil uygulama içinden alınmalıdır.
+Timezone offset yerine IANA timezone adı kullanılmalıdır.
+
+Örnek:
+Europe/Istanbul
+Europe/London
+America/New_York
+
+Maçın kendi timezone bilgisi veri doğruluğu için tutulabilir, ancak kullanıcıya gösterim kullanıcının timezone'una göre yapılır.
+
+Timezone değişebilir bir cihaz durumu olarak ele alınmalıdır.
+Kullanıcı seyahat edebilir veya cihaz timezone'unu değiştirebilir.
+
+Timezone değişikliği davranışı:
+- Uygulama açıldığında cihaz timezone'u kontrol edilir.
+- Uygulama foreground'a geldiğinde timezone tekrar kontrol edilebilir.
+- Sistem timezone değişikliği algılanırsa currentTimezone güncellenir.
+- Timezone değişirse maç saatleri yeniden hesaplanır.
+- Widget cache'i yeni timezone'a göre yenilenir.
+- Bekleyen local bildirimler/alarmlar UTC veriye göre yeniden kurulur.
+- Canlı maç geri sayımı varsa yeniden hesaplanır.
+- Eski local alarm planlarına güvenilmez.
+
+
+Takip, Maç ve Hatırlatma Veri Ayrımı
+
+Takip kaydı sadece kullanıcının neyi takip ettiğini belirtir.
+Maç bilgileri takip kaydının içine gömülmez.
+Hatırlatma/alarm bilgileri de takip kaydından ayrı tutulur.
+
+Temel ayrım:
+- Competition: API-Football Leagues endpointinden gelen lig/kupa/turnuva/organizasyon ana bilgisi.
+- CompetitionSeason: Competition + sezon bilgisi.
+- Team: Takım bilgisi.
+- Follow: Kullanıcı neyi takip ediyor?
+- Match: Maç kimler arasında, ne zaman, hangi durumda?
+- Reminder: Kullanıcı ne zaman ve nasıl uyarılacak?
+- UserSettings: Dil, timezone, bildirim ve widget tercihleri.
+- UserSubscription: Premium abonelik durumu.
+
+Competition kaydı için temel alanlar:
+- id
+- apiFootballId
+- name
+- country
+- logo
+- apiFootballType
+
+Competition için ürün davranışı apiFootballType üzerine kurulmaz.
+API-Football tüm organizasyonları Leagues yapısı altında verdiği için uygulama tarafında hepsi Competition olarak ele alınır.
+Lig, kupa ve turnuva ayrımı temel takip kuralını değiştirmez.
+apiFootballType sadece bilgi, gösterim veya ilerideki analiz için saklanır.
+
+CompetitionSeason kaydı için temel alanlar:
+- id
+- competitionId
+- season
+- startDate
+- endDate
+- isCurrent
+
+Team kaydı için temel alanlar:
+- id
+- apiFootballId
+- name
+- shortName
+- logo
+- country
+
+Follow kaydı için temel alanlar:
+- followId
+- userId
+- followType
+- teamIds
+- competitionId
+- competitionSeasonId
+- matchIds
+- createdAt
+- followedAt
+- updatedAt
+- isActive
+
+followType değerleri:
+- competition_team
+- competition_teams
+- competition_all
+- single_match
+- selected_matches
+
+Maç başlama saati takip kaydında değil Match kaydında tutulur.
+
+Match kaydı için temel alanlar:
+- matchId
+- apiFootballFixtureId
+- competitionId
+- competitionSeasonId
+- homeTeamId
+- awayTeamId
+- kickoffUtc
+- status
+- venue
+- round
+- updatedAt
+
+Normalize match status değerleri:
+- scheduled
+- live
+- finished
+- postponed
+- cancelled
+- suspended
+- unknown
+
+API-Football status mapping:
+- TBD -> scheduled
+- NS -> scheduled
+- 1H -> live
+- HT -> live
+- 2H -> live
+- ET -> live
+- BT -> live
+- P -> live
+- LIVE -> live
+- FT -> finished
+- AET -> finished
+- PEN -> finished
+- PST -> postponed
+- CANC -> cancelled
+- ABD -> cancelled
+- AWD -> cancelled
+- WO -> cancelled
+- SUSP -> suspended
+
+Mapping kuralları:
+- Tanınmayan kodlar unknown olarak kaydedilir.
+- unknown durumunda maç silinmez.
+- unknown durumunda alarm hemen iptal edilmez.
+- unknown durumları backend loglarına düşer ve incelenir.
+- TBD durumunda kickoff zamanı net değilse kullanıcıya hatırlatma kurdurulmaz veya mevcut alarm pasif bekletilir.
+- finished durumundaki maç widget'tan kaldırılır.
+- postponed durumunda yeni saat yoksa alarm ve canlı geri sayım iptal edilir.
+- postponed durumunda yeni saat varsa alarm ve canlı geri sayım yeniden hesaplanır.
+- cancelled durumunda alarm ve canlı geri sayım iptal edilir.
+- suspended durumunda kullanıcı maç değişikliği tercihlerine göre bilgilendirilebilir.
+
+Reminder kaydı için temel alanlar:
+- reminderId
+- userId
+- followId
+- matchId
+- reminderType
+- timeOffsetMinutes
+- customTimeUtc
+- notificationEnabled
+- alarmEnabled
+- customSoundEnabled
+- customSoundLocalRef
+- liveCountdownEnabled
+- isActive
+- createdAt
+- updatedAt
+
+UserSettings kaydı için temel alanlar:
+- userId
+- language
+- currentTimezone
+- timezoneUpdatedAt
+- notificationPermissionStatus
+- alarmPermissionStatus
+- matchTimeChangePreference
+- matchPostponedPreference
+- matchCancelledPreference
+- newMatchAddedPreference
+- widgetSizePreference
+- liveCountdownDefault
+- liveCountdownStartOffsetMinutes
+- updatedAt
+
+UserSubscription kaydı için temel alanlar:
+- userId
+- platform
+- productId
+- planType
+- status
+- originalTransactionId
+- purchaseToken
+- currentPeriodStart
+- currentPeriodEnd
+- gracePeriodUntil
+- autoRenewEnabled
+- updatedAt
+
+UserSubscription status değerleri:
+- active
+- grace_period
+- expired
+- cancelled
+- revoked
+- unknown
+
+Kullanıcı Kimliği ve Cross-Platform Hesap Bağlama
+
+Kullanıcı Apple veya Google ile giriş yapabilir.
+Premium kullanım için hesap girişi zorunludur.
+
+Cross-platform abonelik ve veri taşınabilirliği için sosyal girişler aynı kullanıcı hesabına bağlanabilmelidir.
+
+Kurallar:
+- Sistem içinde tek bir internal userId bulunur.
+- Apple ve Google girişleri bu internal userId'ye bağlanabilir.
+- Kullanıcı Android'de Google ile premium alıp iOS'ta Apple ile giriş yaparsa hesap bağlama akışı gerekir.
+- Aynı e-posta adresi varsa kullanıcıya hesapları bağlama önerilebilir.
+- E-posta gizliyse veya eşleşme net değilse otomatik birleştirme yapılmaz.
+- Otomatik birleştirme yapılamayan durumlarda destek akışı olmalıdır.
+- Hesap bağlama işlemi kullanıcı onayı gerektirir.
+- Hesap bağlama işlemi audit log'a yazılır.
+
+Ek model:
+UserIdentity
+- id
+- userId
+- provider
+- providerUserId
+- email
+- emailVerified
+- createdAt
+- lastLoginAt
+
+provider değerleri:
+- apple
+- google
+
+Abonelik davranışı:
+- App Store aboneliği Apple/ios platformunda doğrulanır.
+- Google Play aboneliği Google/android platformunda doğrulanır.
+- Backend premium erişimi internal userId üzerinden hesaplar.
+- Aynı internal userId'ye bağlı farklı platform abonelikleri varsa en avantajlı/aktif durum premium erişimi belirler.
+- Hesaplar yanlışlıkla bağlanırsa destek tarafından inceleme gerekir.
+
+Premium gerektirip gerektirmediği takip kaydında ayrı alan olarak tutulmak zorunda değildir.
+Sistem bunu followType ve kullanıcının planına göre anlar.
+
+Aktif takipler otomatik olarak widget veri kaynağına dahil olur.
+Widget'a dahil mi diye ayrı kullanıcı ayarı ilk sürümde gerekli değildir.
+isActive true ise takip widget ve hatırlatma kapsamındadır.
+isActive false ise widget ve aktif hatırlatma kapsamına girmez.
+
+
+Veri Kaynağı
+
+Veri kaynağı API-Football v3 olacaktır.
+Dokümantasyon: https://www.api-football.com/documentation-v3
+
+Mobil uygulama API-Football'a doğrudan istek atmayacaktır.
+API-Football API key mobil uygulamaya gömülmeyecektir.
+Kendi backend yazılımımız API-Football'dan veriyi alır, normalize eder ve mobil uygulamaya kendi API'miz aracılığıyla verir.
+
+API-Football V1 kapsamı:
+- Countries
+- Seasons
+- Leagues
+- Teams
+- Fixtures
+- Fixture status
+- Fixture score
+
+V1 kapsamı dışı:
+- Events
+- Lineups
+- Fixtures Statistics
+- Standings
+- Players
+- Top scorers
+- Transfers
+- Odds
+- Predictions
+
+V1'de uygulama maç saatini kaçırmama odağıyla ilerler.
+Bu nedenle fixtures, status ve temel score bilgisi önceliklidir.
+Canlı maç detayı, kadro, istatistik, oran, oyuncu ve transfer bilgileri ilk sürüm kapsamına alınmaz.
+
+API-Football'dan alınacak ana veriler:
+- Ligler / turnuvalar / kupalar
+- Sezonlar
+- Takımlar
+- Takım logoları
+- Fikstürler
+- Maç başlangıç saati
+- UTC saat
+- Maç durumu
+- Maç skoru
+- Ertelendi bilgisi
+- İptal bilgisi
+- Tamamlandı bilgisi
+- Canlı/oynanıyor bilgisi
+- Yeni maç eklenmesi
+- Maç saatinin değişmesi
+- Ev sahibi / deplasman takım bilgisi
+- Maç ID'leri
+
+Veri kaynağı maç durumu sağlıyorsa widget ve uygulama gerçek durumu kullanır.
+Yoksa başlangıç saatine göre tahmini durum kullanılabilir.
+
+API-Football verileri bizim iç modele map edilir:
+- API-Football league/cup -> Competition
+- API-Football season -> CompetitionSeason
+- API-Football team -> Team
+- API-Football fixture -> Match
+- API-Football fixture status -> normalize Match status
+
+
+API-Football Rate Limit ve Throttling Stratejisi
+
+API-Football istekleri rate limit ve maliyet kuralları dikkate alınarak yönetilmelidir.
+Hiçbir job API-Football'a kontrolsüz istek atmamalıdır.
+
+Kurallar:
+- Tüm API-Football istekleri merkezi bir API client üzerinden geçmelidir.
+- API-Football rate limit bilgisi takip edilmelidir.
+- Günlük/dakikalık kota yaklaşınca düşük öncelikli joblar ertelenmelidir.
+- BullMQ joblarında concurrency sınırı olmalıdır.
+- API-Football isteklerinde throttling uygulanmalıdır.
+- Başarısız isteklerde exponential backoff kullanılmalıdır.
+- 429/rate limit hatalarında joblar otomatik olarak daha ileri zamana ertelenmelidir.
+- Aynı fixture/competition/team için aynı anda birden fazla sync job çalışmamalıdır.
+- Aynı veri için kısa süre içinde tekrar istek atılmamalıdır.
+- API response cache kullanılmalıdır.
+
+Öncelik sırası:
+1. Hatırlatma kurulu maçlar
+2. Widget'ta görünen maçlar
+3. Bugün ve yarın oynanacak takipli maçlar
+4. Yakın dönem fikstürler
+5. Takım/competition metadata güncellemeleri
+6. Uzak dönem fikstürler
+
+Toplu maç değişikliklerinde:
+- Tüm ligi kontrolsüz taramak yerine etkilenen competition/season kontrollü joblara bölünür.
+- Joblar kota durumuna göre sıraya alınır.
+- Kullanıcıya bildirim göndermeden önce değişiklikler gruplanır.
+
+API-Football rate limit/kota durumu admin panelde görülebilmelidir.
+
+
+Canlı Skor Kapsamı
+
+V1'de canlı maç detayı, kadro, istatistik ve olay akışı gösterilmeyecektir.
+Ancak maç başladıktan sonra temel skor gösterilmelidir.
+
+Kurallar:
+- Maç detay ekranında skor bilgisi gösterilir.
+- Widget'ta temel skor gösterimi opsiyonel olabilir; öncelik durum bilgisidir.
+- Skor sadece takip edilen veya kullanıcı tarafından açılan maçlar için güncel tutulur.
+- Tüm canlı maçlar sorgulanmaz.
+- Takip edilmeyen maçlar için skor ancak kullanıcı maç detayını açarsa istenir.
+- API-Football rate limit aşılmamalıdır.
+- Canlı skor istekleri rate limit öncelik sırasına uymalıdır.
+
+Canlı skor güncelleme önceliği:
+1. Kullanıcının açık tuttuğu maç detay ekranı
+2. Hatırlatma kurulu ve live durumdaki maçlar
+3. Widget'ta görünen live maçlar
+4. Premium aktif takiplerindeki live maçlar
+
+Canlı skor için sık istek gerekeceği unutulmamalıdır.
+Bu nedenle skor güncelleme aralıkları rate limit ve kullanıcı görünürlüğüne göre ayarlanır.
+Kullanıcı maç detay ekranında değilse sık skor polling yapılmaz.
+
+
+Cache ve Offline Kullanım
+
+İnternet yoksa uygulama cihaz hafızasındaki data ile çalışır.
+Widget cache'teki veriyi gösterir.
+İnternet bağlantısı gelince uygun zamanda güncelleme yapılır.
+
+Uygulama son güncelleme zamanını gösterebilir.
+İnternet bağlantısı yokken kullanıcıya sade bilgi verilmelidir.
+
+
+Widget Güncelleme
+
+Sunucu fikstürün ana kaynağıdır.
+Uygulama takip edilen maçları cache'e alır.
+Widget cache'i okur.
+
+Maç saati, erteleme, iptal gibi kritik değişikliklerde sunucu cihaza silent push tetik gönderir.
+Uygulama cache'i günceller ve widget yenilenir.
+
+Silent push ulaşmazsa yedek kontrol kullanılır.
+Yedek kontrol saatleri kullanıcının yerel saatine göre:
+- 07:00
+- 12:00
+- 19:00
+- 23:59
+
+Bu kontrol sadece widget'ta görünen maçlar için yapılır.
+Maçlar tek tek sorulmaz.
+Widget'ta görünen maç ID'leri tek API isteğiyle sunucuya gönderilir.
+
+Kullanıcı uygulama içinde ilgili takım/lig/turnuva fikstürüne girerse o fikstür arka planda güncellik kontrolünden geçer.
+
+
+Bildirim Gruplama ve Rate Limit
+
+Maç değişiklikleri kullanıcıyı bildirim yağmuruna boğmamalıdır.
+Özellikle bir lig/turnuvada aynı anda çok sayıda maç ertelenir, iptal edilir veya saat değiştirirse bildirimler gruplanmalıdır.
+
+Kurallar:
+- 1 veya 2 maç değiştiyse tekil bildirim gönderilebilir.
+- 3 veya daha fazla maç değiştiyse özet bildirim gönderilir.
+- Aynı lig/turnuva içindeki toplu değişiklikler tek bildirimde özetlenir.
+- Kullanıcı bildirime tıklayınca uygulama içindeki değişiklik detayları ekranına gider.
+
+Örnek özet bildirim:
+Süper Lig'de takip ettiğin 8 maçın saati değişti.
+
+Örnek özet bildirim:
+Dünya Kupası'nda takip ettiğin 5 maç ertelendi.
+
+Alarm yeniden planlama:
+- Maç saati değişirse eski alarm/local notification iptal edilir ve yeni saate göre yeniden kurulur.
+- Maç ertelenirse ve yeni saat belli değilse eski alarm iptal edilir.
+- Maç ertelenirse ve yeni saat belliyse alarm yeni saate göre yeniden kurulur.
+- Maç iptal edilirse alarm ve canlı geri sayım iptal edilir.
+- Maç tamamlanırsa aktif alarm, widget ve canlı geri sayım temizlenir.
+
+
+Bildirim Route Kuralları
+
+Kurulan bir alarm veya bildirim varsa kullanıcıya doğru zamanda mesaj gösterilir.
+Bildirim ekranı takip edilebilir olmalıdır.
+Bildirim tıklandığında hangi maç ile ilgiliyse o maçın detay ekranına gitmelidir.
+
+Paylaşım linki, widget tıklaması ve bildirim tıklaması aynı maç detay ekranını açmalıdır.
+
+
+Android Alarm Manager ve Pil Optimizasyonu
+
+Android tarafında sesli alarm/local hatırlatma için Android sürümüne göre exact alarm izinleri gerekebilir.
+Android 13/14+ ve üretici pil optimizasyonları dikkate alınmalıdır.
+
+Kurallar:
+- Android manifest ve runtime izinleri platform sürümüne göre doğru tanımlanmalıdır.
+- Exact alarm gerekiyorsa kullanıcıya neden gerekli olduğu sade şekilde açıklanmalıdır.
+- Kullanıcı gerekli izni vermediyse uygulama bunu açıkça göstermelidir.
+- Exact alarm izni yoksa mümkün olan en iyi alternatif local notification davranışı kullanılır.
+- Xiaomi, Samsung, Huawei gibi üreticilerde pil optimizasyonu alarm davranışını etkileyebilir.
+- Uygulama içinde Pil Optimizasyonu Rehberi bulunmalıdır.
+- Kullanıcıya pil optimizasyonunu kapatması için zorlayıcı olmayan yönlendirme yapılmalıdır.
+
+Pil Optimizasyonu Rehberi şunları içermelidir:
+- Android cihazlarda alarmın doğru çalışması için bildirim izni açık olmalıdır.
+- Bazı cihazlarda pil tasarrufu alarmı geciktirebilir veya engelleyebilir.
+- Kullanıcı isterse uygulamayı pil optimizasyonundan hariç tutabilir.
+- Cihaz üreticisine göre yönergeler sade şekilde gösterilir.
+
+Alarm güvenilirliği:
+- Uygulama alarmın kesin çalışacağını her Android cihazda garanti etmez.
+- İzinler ve pil optimizasyonu kapalıysa widget ve push notification yedek takip yöntemi olarak devam eder.
+- Alarm başarısızlıkları loglanmalıdır.
+
+
+Canlı Maç Geri Sayımı
+
+Canlı maç geri sayımı V1 kapsamındadır.
+Premium özellik olarak uygulanacaktır.
+
+Teknik hedef:
+- iOS tarafında Live Activities / Dynamic Island desteği
+- Android tarafında destekleyen cihazlarda canlı/kilit ekranı bildirim deneyimi
+
+Kurallar:
+- Sadece hatırlatma kurulan maçlar için çalışır.
+- Freemium kullanıcı için çalışmaz.
+- Varsayılan başlama zamanı maçtan 3 saat öncedir.
+- Maç başladığında Oynanıyor durumuna geçer.
+- Maç tamamlanınca veya süre dolunca kapatılır.
+- iOS Live Activity süre limitleri dikkate alınmalıdır.
+- Maçtan 3 saat önce başlama kuralı bu limitler içinde güvenli kabul edilir.
+- Platform desteklemiyorsa standart local notification / push notification / widget akışı devam eder.
+- Platform desteği olmayan cihazlarda hata gibi gösterilmez.
+
+Maç saati değişirse:
+- Canlı geri sayım zamanı yeniden hesaplanır.
+- Eski canlı etkinlik/geri sayım güncellenir veya kapatılıp yeniden kurulur.
+
+Maç ertelenirse veya iptal edilirse:
+- Canlı geri sayım kapatılır.
+- iOS tarafında Live Activity dismiss/end akışı çalıştırılır.
+- Android tarafında canlı/kilit ekranı bildirimi kapatılır.
+- Kullanıcının maç değişikliği bildirim tercihlerine göre bilgi verilir.
+
+Maç ertelenir ve yeni saat çok ileri bir tarihe alınırsa:
+- Mevcut canlı geri sayım sonlandırılır.
+- Yeni maç saati yaklaştığında, kullanıcı hatırlatması halen aktifse canlı geri sayım yeniden başlatılır.
+
+Maç uzarsa veya status beklenenden uzun süre live kalırsa:
+- Canlı geri sayım platform limitlerini aşmadan kontrollü şekilde sonlandırılır.
+- Uygulama içinde maç durumu live olarak kalabilir.
+
+
+Silent Push Kapsamı
+
+Silent push tüm sezon için gereksiz yere gönderilmemelidir.
+Öncelik widget'ta görünen maçlardadır.
+
+Hatırlatmalar tüm sezon için kurulmuş olsa bile günde 4 defa tüm sezonu tek tek sormak yapılmayacaktır.
+Kullanıcı ilgili fikstür ekranına girdiğinde o takım/lig/turnuva için güncellik kontrolü yapılır.
+
+
+Premium Abonelik
+
+Premium abonelik App Store ve Google Play resmi satın alma sistemleriyle yönetilir.
+İlk ödeme başarısızsa premium açılmaz.
+Yenileme başarısızsa mağazanın resmi grace period mekanizması kullanılır.
+Grace period hedefi 28 gündür.
+
+Abonelik iptal edilirse mağazanın bildirdiği bitiş tarihine kadar premium devam eder.
+Refund/revoke bildirilirse premium erişim kapatılır.
+
+Premium fiyatlandırma:
+- Aylık: 1.99 USD
+- Yıllık: 14.99 USD
+
+
+Hesap ve Giriş
+
+Freemium kullanıcı hesap açmadan uygulamayı kullanabilir.
+Premium satın almak için hesap girişi zorunludur.
+
+Giriş yöntemleri:
+- Apple ile devam et
+- Google ile devam et
+
+E-posta/şifre kullanılmayacaktır.
+
+Premium satın alma öncesinde mevcut freemium verileri hesaba bağlanır.
+
+
+Geri Yükleme
+
+Ayarlar > Hesabım altında:
+- Satın almaları geri yükle
+- Verilerimi geri yükle
+
+bulunmalıdır.
+
+Premium kullanıcı yeni cihazda oturum açarsa eski takip ve hatırlatma verilerini bu cihaza yüklemek isteyip istemediği sorulur.
+Özel alarm sesleri sadece cihazda tutulduğu için yeni cihaza taşınmaz.
+
+
+Özel Ses Dosyaları
+
+Premium kullanıcı özel alarm sesi yükleyebilir.
+Ses dosyası sadece cihazda tutulur.
+Sunucuya yüklenmez.
+Özel ses asıl olarak sesli alarm / local reminder için kullanılır.
+Push notification sesi olarak kullanılabiliyorsa kullanılır; kullanılamıyorsa varsayılan sistem bildirimi sesi kullanılır.
+Platform kısıtları nedeniyle kullanıcının yüklediği sesin standart push notification sesi olarak her durumda çalacağı garanti edilmez.
+
+Desteklenen formatlar:
+- mp3
+- aac
+
+Maksimum süre:
+- 15 saniye
+
+Dosya çalınabilirlik açısından doğrulanmalıdır.
+Sadece uzantıya güvenilmemelidir.
+
+
+Takım Logoları
+
+Kullanıcı takım logosu yüklemeyecektir.
+Takım logoları API-Football verisinden alınır ve bizim backend üzerinden uygulamaya verilir.
+
+Kurallar:
+- API key mobil uygulamaya gömülmez.
+- Mobil uygulama logoyu bizim backend/cache üzerinden alır.
+- Takım logosu cihaz cache'inde tutulur.
+- Uygulama her açılışta logo için tekrar istek atmaz.
+- Logo URL veya versiyon bilgisi değişirse yeni logo indirilir.
+- Logo yoksa fallback ikon üretilmez; sadece takım adı gösterilir.
+
+
+Paylaşım ve Deep Link
+
+Paylaşımda Uygulamada aç bağlantısı bulunur.
+Uygulama yüklüyse ilgili maç detay ekranı açılır.
+Uygulama yüklü değilse:
+- Android için Play Store
+- iOS için App Store
+
+yönlendirmesi yapılır.
+
+Takvime ekle bağlantısı .ics olarak paylaşım mesajında yer alır.
+Uygulama içinde normal Takvime ekle özelliği bulunmaz.

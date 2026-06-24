@@ -1,0 +1,212 @@
+Uygulamadan Beklentiler
+
+Kalite Yaklaşımı
+
+Uygulama tek seferde kusursuza yakın çıkmalıdır.
+Basit ve kullanıcıyı üzecek hatalar olmamalıdır.
+Özellikle para veren premium kullanıcıların yaşayacağı sorunlar en baştan planlanmalıdır.
+
+Her özellik için sadece normal akış değil, bozulma senaryoları da düşünülmelidir.
+
+Bu çalışma MVP mantığıyla değil, nihai ürün kalitesi hedefiyle planlanmaktadır.
+İleride kesin ihtiyaç duyulacak operasyonel altyapılar baştan düşünülmelidir.
+Backend admin panel, logging altyapısı, queue/job sistemi ve ayrı log veritabanı ürünün parçası olarak ele alınmalıdır.
+
+Mobil uygulamalar native geliştirilecektir.
+iOS tarafında Swift/SwiftUI, Android tarafında Kotlin/Jetpack Compose kullanılacaktır.
+Bu karar platform özelliklerinin kaliteli uygulanması için alınmıştır.
+Widget, Live Activities / Dynamic Island, Android widget, alarm, bildirim ve abonelik deneyimleri platformun doğal davranışına uygun olmalıdır.
+
+Uygulama baştan çoklu dil destekli hazırlanmalıdır.
+Başlangıç dilleri Türkçe, İngilizce, Fransızca, Rusça, Arapça ve Almanca olacaktır.
+Tüm kullanıcı metinleri dil değişkenlerinden gelmelidir.
+Sabit metin kullanılmamalıdır.
+
+Arapça dil desteği V1 kalite kriteridir.
+Arapça seçildiğinde uygulama RTL düzende çalışmalıdır.
+RTL düzende yazılar, butonlar, widget satırları, maç kartları, ayar ekranları, bildirim metinleri ve paylaşım metinleri bozulmamalıdır.
+Yön ifade eden ikonlar RTL düzende doğru yöne dönmelidir.
+Saat yönü, spinner/loading ve dairesel ilerleme gibi yönü kültürel olarak değişmeyen ikonlar ters çevrilmemelidir.
+Uzun Arapça metinler buton/kart/widget tasarımını taşırmamalıdır.
+Widget ve Canlı Maç Geri Sayımı Arapça/RTL düzende test edilmelidir.
+
+Tarih ve saat gösterimleri kullanıcının cihaz locale ayarı ve timezone bilgisine göre doğru formatlanmalıdır.
+
+Yasal onaylar ilk akışta unutulmamalıdır.
+Onboarding içinde Kullanım Koşulları ve Gizlilik Politikası bağlantıları gösterilmelidir.
+Kullanıcı devam ederek bu metinleri kabul etmiş sayılır.
+Apple/Google ile giriş ve premium satın alma öncesinde bu bağlantılar tekrar erişilebilir olmalıdır.
+KVKK/GDPR kapsamında hesap silme, veri silme ve veri işleme bilgileri Ayarlar > Gizlilik ve Yasal altında bulunmalıdır.
+Analitik, reklam veya pazarlama izni gerekiyorsa yasal kabulden ayrı alınmalıdır.
+Premium kullanıcının yüklediği özel ses dosyalarının yasal kullanım sorumluluğunun kullanıcıya ait olduğu Kullanım Koşulları'nda belirtilmelidir.
+Telifli müzik, taraftar marşı veya üçüncü kişilere ait seslerin izinsiz kullanımından kullanıcı sorumlu olmalıdır.
+
+
+Kullanım Kolaylığı
+
+Uygulama geniş bir kullanıcı kitlesi tarafından kullanılacaktır.
+Bu nedenle:
+- Ekranlar sade olmalıdır.
+- Mesajlar kısa, net ve anlaşılır olmalıdır.
+- Onay butonları tasarımı bozmayacak şekilde gösterilmelidir.
+- Kullanıcı teknik detayla boğulmamalıdır.
+- Premium yönlendirmeleri kullanıcı aksiyon aldığı anda gösterilmelidir.
+
+
+Kullanıcıdan Yana Davranış
+
+Premium'dan freemium'a düşen kullanıcının verileri hemen silinmemelidir.
+Takipler ve ayarlar pasif hale getirilmeli, kullanıcı tekrar premium olursa geri getirilmelidir.
+
+Kullanıcı freemium devam etmeyi seçerse sadece freemium hakkına uygun 1 takip hedefi seçer.
+Diğer takipler pasif kalır veya kullanıcı isterse siler.
+
+Silinen takip hedefleri geri alınamaz.
+Silme işlemleri onay gerektirir.
+
+
+Hata Durumları
+
+İnternet yoksa:
+- Uygulama cihaz cache'i ile çalışır.
+- Widget cache'ten veri gösterir.
+- Güncelleme yapılamıyorsa kullanıcıya sade bilgi verilir.
+- İnternet gelince güncelleme yapılır.
+
+Maç saati değişirse:
+- Cache güncellenir.
+- Hatırlatma/alarmlar gerekirse yeniden planlanır.
+- Kullanıcı tercihlerine göre bildirim verilir.
+- Canlı maç geri sayımı varsa yeniden hesaplanır.
+
+Maç ertelenirse:
+- Cache güncellenir.
+- Widget güncellenir.
+- Kullanıcı tercihlerine göre bildirim verilir.
+- Yeni saat belli değilse kurulu alarm iptal edilir.
+- Yeni saat belliyse alarm yeni saate göre yeniden kurulur.
+
+Maç iptal edilirse:
+- Cache güncellenir.
+- Widget güncellenir.
+- Kullanıcı tercihlerine göre bildirim verilir.
+- Kurulu alarm ve canlı maç geri sayımı iptal edilir.
+
+Maç tamamlanırsa:
+- Bildirim gönderilmez.
+- Widget'tan kaldırılır.
+- Sonraki maç sıradaki maç olur.
+- Canlı maç geri sayımı kapatılır.
+
+Birden fazla maçta aynı anda değişiklik olursa:
+- Kullanıcıya çok sayıda bildirim gönderilmez.
+- 1 veya 2 maç için tekil bildirim olabilir.
+- 3 veya daha fazla maç için özet bildirim gönderilir.
+- Özet bildirime tıklanınca uygulama içinde değişiklik detayları gösterilir.
+
+Timezone değişirse:
+- Uygulama yeni cihaz timezone'unu algılar.
+- Maç saatleri yeni timezone'a göre gösterilir.
+- Bekleyen local alarm ve bildirimler yeniden kurulur.
+- Widget yenilenir.
+- Canlı maç geri sayımı yeniden hesaplanır.
+
+Özel ses bozuksa:
+- Dosya bozuk, lütfen değiştirin mesajı gösterilir.
+
+Özel ses formatı desteklenmiyorsa:
+- MP3 veya AAC seçilmesi gerektiği gösterilir.
+
+Özel ses çalınamazsa:
+- Varsayılan sistem sesi kullanılır.
+
+Bildirim izinleri kapalıysa:
+- Kullanıcı sürekli rahatsız edilmez.
+- Ayarlardan açabileceği sade şekilde gösterilir.
+- İzin yoksa widget üzerinden takip devam edebilir.
+
+API-Football rate limit aşılırsa:
+- Kritik kullanıcı akışları korunmalıdır.
+- Düşük öncelikli sync jobları ertelenmelidir.
+- Kullanıcıya yanlış veri gösterilmemelidir.
+- Admin panelde kota/rate limit durumu görülebilmelidir.
+
+Android pil optimizasyonu alarmı engellerse:
+- Kullanıcıya sade bilgi verilir.
+- Pil Optimizasyonu Rehberi gösterilir.
+- Widget ve bildirim yedek takip yöntemi olarak çalışmaya devam eder.
+
+Kullanıcı iOS ve Android arasında geçiş yaparsa:
+- Hesap bağlama akışı olmalıdır.
+- Apple ve Google girişleri aynı internal userId altında birleştirilebilir olmalıdır.
+- Otomatik eşleşme güvenli değilse destek akışı kullanılmalıdır.
+
+Maç başladıysa:
+- Maç detayında temel skor gösterilmelidir.
+- Kadro, istatistik ve olay akışı gösterilmek zorunda değildir.
+- Skor güncellemeleri rate limitleri aşmadan yapılmalıdır.
+
+
+Onay Gerektiren İşlemler
+
+Şu işlemler mutlaka onay gerektirir:
+- Bu maçı takipten çıkar
+- Bu maçın hatırlatmasını kapat
+- Bu takım/ligi/turnuvayı takipten çıkar
+- Takım/organizasyon sil
+- Hatırlatma ayarlarını sıfırla
+- Hesabımı sil
+
+Onay metinleri kısa olmalıdır.
+Kullanıcı neyi kaybedeceğini anlamalıdır.
+
+Örnek:
+Bu maçın hatırlatması kaldırılacak. Devam etmek istiyor musunuz?
+
+Örnek:
+Bu takım/ligi takipten çıkarırsanız ilgili maç hatırlatmaları ve widget görünümü kaldırılır. Devam etmek istiyor musunuz?
+
+
+Premium Özellik Algısı
+
+Premium özellikler gereksiz şişirilmemelidir.
+İlk sürümde asıl değer güvenilir hatırlatma, çoklu takip, özel ses ve gelişmiş widget olmalıdır.
+
+Premium avantajları:
+- Çoklu takım/organizasyon takibi
+- Tüm organizasyon takibi
+- Belirli maçları seçerek takip
+- Maç bazlı çoklu hatırlatma
+- Kullanıcının kendi alarm sesini yüklemesi
+- Widget'ta yaklaşan maçların gösterilmesi
+- Destekleyen cihazlarda canlı maç geri sayımı
+- Gelişmiş maç değişikliği bildirimleri
+- Geri yükleme/yedekleme desteği
+
+
+Freemium Değer Dengesi
+
+Freemium kullanıcı uygulamanın ana değerini anlayabilmelidir.
+Ancak premium avantajlar doğal şekilde ayrışmalıdır.
+
+Freemium:
+- 1 organizasyon içinde 1 takım
+- Tek genel hatırlatma
+- Standart sistem sesi
+- Widget'ta sadece sıradaki maç
+
+Premium:
+- Çoklu takip
+- Turnuva ve maç bazlı gelişmiş takip
+- Çoklu hatırlatma
+- Özel ses
+- Canlı maç geri sayımı
+- Gelişmiş widget
+
+
+Uygulama İçi Takvim Kullanımı
+
+Uygulamanın ana hatırlatma sistemi telefon takvimine bağlı değildir.
+Uygulama içinde normal Takvime ekle butonu bulunmaz.
+
+Takvime ekleme sadece paylaşım mesajındaki .ics bağlantısı ile kullanılır.

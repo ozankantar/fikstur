@@ -1,0 +1,492 @@
+Uygulamanın Çalışma Mantığı
+
+Uygulamanın iki versiyonu bulunur:
+1. Freemium
+2. Premium
+
+Premium abonelik App Store veya Google Play uygulama içi satın alma sistemiyle alınır.
+Uygulama kendi ödeme/iade kuralını icat etmez. App Store ve Google Play abonelik durumunu nasıl bildiriyorsa premium erişim ona göre yönetilir.
+
+
+Genel Amaç
+
+Kullanıcı takip etmek istediği futbol maçlarının saatini kaçırmamalıdır.
+Uygulama maç saatlerini kullanıcı cihazının timezone bilgisine göre gösterir.
+Maç saatleri veritabanında UTC tutulur.
+
+Örnek:
+Maç Amerika'da oynanıyor olabilir, kullanıcı Türkiye'de olabilir.
+Kullanıcıya gösterilecek saat kullanıcının timezone'una göre hesaplanır.
+
+
+Arama ve Takip Başlangıcı
+
+Yeni kullanıcı uygulamayı açtığında şık, sade ve kullanımı kolay bir arama ekranı görür.
+Varsayılan arama ekranı boş kalabilir.
+
+Kullanıcı takım veya turnuva arayabilir.
+
+Takım aranırsa sonuç formatı:
+Takım, Turnuva / Sezon
+
+Örnek:
+Galatasaray, Türkiye Süper Lig / 2026-2027
+Galatasaray, Şampiyonlar Ligi / 2026-2027
+
+Turnuva aranırsa sonuç formatı:
+Turnuva, Sezon
+
+Örnek:
+Dünya Kupası, 2026
+Şampiyonlar Ligi, 2026-2027
+
+Arama sonuçları kategori başlıklarıyla ayrılmaz. Tek sade liste halinde gösterilir.
+
+
+Freemium Takip Kuralları
+
+Freemium kullanıcı sadece 1 takip hedefi seçebilir.
+
+Bu takip hedefi şudur:
+- 1 competition içinde 1 takım
+
+Örnek:
+Galatasaray - Süper Lig 2026-2027
+Türkiye - Dünya Kupası 2026
+
+Freemium kullanıcı şunları yapamaz:
+- Bir competition'ın tüm maçlarını takip edemez.
+- Birden fazla competition takip edemez.
+- Bir competition içindeki birden fazla takımı takip edemez.
+- Belirli maçları çoklu seçip takip edemez.
+
+Freemium kullanıcı ikinci bir takip hedefi seçmeye çalışırsa premium satın alma mesajı gösterilir.
+
+Freemium kullanıcı Dünya Kupası gibi bir competition seçerse uygulama şu soruyu sorar:
+Bu organizasyonda hangi takımın maçlarını takip etmek istiyorsun?
+
+Kullanıcı competition içindeki 1 takımı seçer ve o takımın o competition içindeki maçlarını takip eder.
+
+
+Premium Takip Kuralları
+
+Premium kullanıcı şunları takip edebilir:
+- 1 competition içinde 1 takım
+- 1 competition içinde birden fazla takım
+- 1 competition içindeki tüm maçlar
+- Belirli tek maç
+- Seçilmiş birden fazla maç
+- Birden fazla competition
+
+Premium kullanıcı bir competition seçerse şu seçenekler sunulur:
+- Tüm organizasyonu takip et
+- Belirli takımların maçlarını takip et
+- Belirli maçları seç
+- Tek bir takımın maçlarını takip et
+
+
+Takip Hedefi Tipleri
+
+Sistem tarafında takip hedefinin tipi tutulmalıdır.
+Kullanıcı bu teknik tipleri görmez; bu bilgi uygulamanın doğru davranması için kullanılır.
+
+Takip hedefi tipleri:
+- competition_team: Bir competition içinde bir takım
+- competition_teams: Bir competition içinde seçilmiş birden fazla takım
+- competition_all: Bir competition içindeki tüm maçlar
+- single_match: Tek maç
+- selected_matches: Seçilmiş birden fazla maç
+
+Takım tek başına takip hedefi değildir.
+Takip her zaman bağlamlı olmalıdır.
+
+Örnek:
+Galatasaray tek başına takip edilmez.
+Galatasaray + Süper Lig 2026-2027 takip edilir.
+Galatasaray + Şampiyonlar Ligi 2026-2027 takip edilir.
+
+Freemium için izin verilen takip tipleri:
+- competition_team
+
+Freemium toplamda sadece 1 aktif takip hedefine sahip olabilir.
+Aynı takımın başka bir competition takibi bile premium gerektirir.
+
+Premium tüm takip tiplerini kullanabilir.
+Premium birden fazla takip hedefi ekleyebilir.
+
+Aktif takipler widget veri kaynağıdır.
+Aktif takip widget'a dahil olur.
+Pasif takip widget'a dahil olmaz.
+Widget'ın ne kadar içerik göstereceği kullanıcının freemium/premium durumuna göre belirlenir.
+
+
+Onboarding Akışı
+
+Yeni kullanıcı için uygulama wizard gibi çalışır.
+
+Akış:
+1. Kullanıcı uygulamayı açar.
+2. Takım veya turnuva arama ekranına yönlendirilir.
+3. Takım/turnuva sonucunu seçer.
+4. Freemium kurallarına göre takip hedefini belirler.
+5. Takip işlemi tamamlanır.
+6. Kullanıcı isterse sonradan hatırlatma kurar.
+7. Kullanıcı isterse widget ayarlar.
+8. Onboarding sonunda kullanıcı premium değilse tek sayfalık premium avantaj ekranı gösterilir.
+
+Hatırlatma onboarding sırasında zorunlu değildir.
+Bildirim izinleri ilk hatırlatma kurulmak istendiğinde istenir.
+
+Onboarding içinde yasal kabul metni bulunur.
+Kullanıcı devam ederek Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul etmiş sayılır.
+Bu bağlantılar onboarding sırasında erişilebilir olmalıdır.
+
+Apple/Google ile giriş ve premium satın alma öncesinde Kullanım Koşulları ve Gizlilik Politikası bağlantıları tekrar erişilebilir olmalıdır.
+
+Analitik, reklam veya pazarlama izni gerekiyorsa bunlar yasal kabulden ayrı ele alınır.
+
+Onboarding sonundaki premium ekranında gösterilecek avantajlar:
+- Birden fazla takım/lig/turnuva takip et
+- Maç bazlı birden fazla hatırlatma kur
+- Kendi alarm sesini yükle
+- Widget'ta yaklaşan maçları gör
+- Maç değişikliklerinde gelişmiş bildirim al
+
+Premium fiyatlandırma:
+- Aylık Premium: 1.99 USD / ay
+- Yıllık Premium: 14.99 USD / yıl
+- Yıllık gösterim: Aylık yaklaşık 1.25 USD
+
+
+Premium Satın Alma ve Hesap Girişi
+
+Freemium kullanıcı premium satın almak isterse önce hesap girişi yapmalıdır.
+
+Giriş yöntemleri:
+- Apple ile devam et
+- Google ile devam et
+
+E-posta/şifre kullanılmaz.
+
+Akış:
+1. Kullanıcı premium satın alma butonuna basar.
+2. Apple veya Google ile giriş ekranı açılır.
+3. Kullanıcı giriş yapar.
+4. Mevcut freemium verileri hesaba bağlanır.
+5. Satın alma ekranı açılır.
+6. Ödeme başarılıysa premium aktif olur.
+7. Kullanıcı bulunduğu ekranda kalır; başka bir ekrana zorla yönlendirilmez.
+
+Hesaba bağlanacak freemium verileri:
+- Takip ettiği takım/lig/turnuva/sezon
+- Hatırlatma ayarları
+- Bildirim tercihleri
+- Widget ayarları
+- Cihaz timezone bilgisi
+- Freemium kullanım durumu
+
+Ödeme başarısız olursa:
+- Premium aktif edilmez.
+- Kullanıcı freemium olarak devam eder.
+- Apple/Google ile açılan hesap korunur.
+- Freemium verileri hesapta kalır.
+- Kullanıcı tekrar ödeme deneyebilir.
+
+İlk satın alma başarısızsa premium açılmaz.
+
+Mevcut premium kullanıcının yenileme ödemesi başarısızsa App Store / Google Play resmi grace period mekanizması kullanılır.
+Grace period hedefi 28 gündür.
+
+Kullanıcı aboneliği iptal ederse mağazanın bildirdiği abonelik bitiş tarihine kadar premium erişim devam eder.
+Mağaza refund/revoke bildirirse premium erişim hemen kapatılır.
+
+
+Premium'dan Freemium'a Düşme
+
+Premium'dan freemium'a düşen kullanıcı uygulamayı açtığında özel bir geçiş ekranı görür.
+
+Bu ekranda:
+- Artık premium olmadığı yazılır.
+- Sebep gösterilir: ödeme alınamadı, abonelik iptal edildi, teknik doğrulama hatası veya destek gerekli.
+- Premium'u tekrar satın alma butonu bulunur.
+- Destek için eposta gönder butonu bulunur.
+- Freemium olarak devam et seçeneği bulunur.
+- Hesabımı sil butonu bulunur.
+
+Kullanıcı premium'u tekrar satın alırsa eski premium ayarları geri gelir.
+
+Kullanıcı freemium olarak devam ederse:
+- Premium hesabında takip ettiği takım/lig/turnuva listesi gösterilir.
+- Freemium kurallarına uygun 1 takip hedefi seçmesi istenir.
+- Seçilen takip hedefi aktif kalır.
+- Diğer takipler silinmez, pasif hale getirilir.
+- İlgili hatırlatmalar devre dışı bırakılır.
+
+Kullanıcı seçim yapmadan uygulamayı kapatırsa sonraki açılışta aynı seçim ekranı tekrar gelir.
+Bu ekranda sil butonu da bulunur.
+Kullanıcı silerse ilgili takip hedefine ait tuttuğumuz tüm bilgiler silinir.
+Silinen takip geri alınamaz.
+
+
+Hesap / Cihaz Değiştirme / Veri Geri Yükleme
+
+Premium kullanıcı başka cihazda Apple/Google ile oturum açarsa uygulama sorar:
+Kayıtlı X takım/lig/turnuva ve Y hatırlatma bu cihaza yüklensin mi?
+
+Seçenekler:
+- Yükle
+- Şimdi Değil
+
+Yükle seçilirse:
+- Takipler geri gelir.
+- Hatırlatma ayarları geri gelir.
+- Widget tercihleri geri gelir.
+- Özel takım logoları sunucudan indirilir.
+- Bildirim/alarm izinleri yeni cihazda tekrar istenir.
+
+Şimdi Değil seçilirse:
+- Kullanıcı takım/turnuva arama ekranına yönlendirilir.
+- Eski veriler silinmez.
+- Daha sonra Ayarlar > Hesabım altından Verilerimi geri yükle yapılabilir.
+
+Kullanıcının yüklediği özel alarm sesleri sadece cihazda tutulur.
+Bu nedenle cihaz değiştirildiğinde özel sesler otomatik taşınmaz.
+Yeni cihazda ilgili hatırlatmalar varsayılan sese düşer ve kullanıcıya özel sesleri yeniden seçmesi gerektiği gösterilir.
+
+
+Hatırlatma Kuralları
+
+Kullanıcı takım/turnuva/maç seçtikten sonra istediği zaman hatırlatma kurabilir.
+
+Freemium kullanıcı:
+- Takip ettiği 1 hedef için tek genel hatırlatma zamanı seçebilir.
+- Hatırlatma tipi olarak bildirim, sesli alarm veya ikisini birden seçebilir.
+- Varsayılan sistem sesi kullanılır.
+- Birden fazla hatırlatma kuramaz.
+- Özel ses yükleyemez.
+
+Premium kullanıcı:
+- Genel hatırlatma yöntemi seçebilir.
+- Tüm maçlar için otomatik hatırlatma kurabilir.
+- Maçları tek tek seçerek hatırlatma kurabilir.
+- Bir maç için birden fazla hatırlatma kurabilir.
+- Ön ayarlı sürelerden seçim yapabilir.
+- + butonuyla özel hatırlatma zamanı ekleyebilir.
+- Hiç ön ayarlı süre seçmeden sadece özel zamanlar ekleyebilir.
+- Her maç için ayrı bildirim/alarm sesi ayarlayabilir.
+- Hatırlatma kurduğu maçlar için destekleyen cihazlarda canlı maç geri sayımı kullanabilir.
+
+Premium kullanıcı takım/lig/turnuva takibi kurarken veya hatırlatma ayarlarına ilk girdiğinde şu seçim sunulur:
+- Tüm maçlar için otomatik hatırlat
+- Maçları tek tek seçeceğim
+
+Kullanıcı bu tercihi Ayarlar içinden sonradan değiştirebilir veya hatırlatma ayarlarını sıfırlayabilir.
+
+Hatırlatma ayarlarını sıfırla işlemi onay gerektirir.
+Sıfırlama işlemi:
+- Genel hatırlatma ayarlarını siler.
+- Maç bazlı özel hatırlatmaları siler.
+- Kurulu bildirim/alarmları iptal eder.
+- Kullanıcıyı yeniden hatırlatma yöntemi seçme ekranına yönlendirir.
+
+
+Canlı Maç Geri Sayımı
+
+Canlı maç geri sayımı V1'de yer alacak premium bir özelliktir.
+
+Teknik karşılık:
+- iOS: Live Activities / Dynamic Island
+- Android: destekleyen cihazlarda canlı/kilit ekranı bildirim deneyimi
+
+Kurallar:
+- Sadece premium kullanıcılar kullanabilir.
+- Sadece hatırlatma kurulan maçlar için çalışır.
+- Tüm takip edilen maçlarda otomatik çalışmaz.
+- Destekleyen cihazlarda ve işletim sistemi sürümlerinde çalışır.
+- Desteklenmeyen cihazlarda standart hatırlatma ve widget davranışı devam eder.
+- Kullanıcıya hata gibi gösterilmez.
+
+Varsayılan davranış:
+- Maçtan 3 saat önce canlı geri sayım başlar.
+- Maç başladığında Oynanıyor durumuna geçer.
+- Maç tamamlanınca veya belirlenen süre dolunca kapanır.
+
+Ayar:
+- Premium kullanıcı canlı maç geri sayımını açıp kapatabilir.
+- Maç detay ekranında ilgili maç için canlı geri sayımı açıp kapatabilir.
+
+
+Bildirim ve Alarm İzinleri
+
+Uygulamada iki temel hatırlatma tipi vardır:
+1. Push notification / bildirim
+2. Sesli bildirim / alarm
+
+İzinler ilk hatırlatma kurulmak istendiğinde istenir.
+Kullanıcıdan bildirim ve sesli alarm için ayrı ayrı izin/tercih alınır.
+
+Kullanıcı sadece push notification seçerse push/bildirim izni istenir.
+Kullanıcı sadece sesli alarm seçerse sesli uyarı/alarm için gereken izinler istenir.
+Kullanıcı ikisini de seçerse her iki izin kontrol edilir.
+
+Biri reddedilirse diğeriyle devam edilir.
+İkisi de reddedilirse hatırlatma bildirimi gönderilmez.
+Kullanıcı widget eklediyse yaklaşan maçı widget üzerinden yazılı ve görsel olarak takip edebilir.
+
+İzin reddedilirse kullanıcı sürekli rahatsız edilmez.
+Hatırlatma ekranında sade bir durum etiketi gösterilir.
+
+
+Premium Özel Ses Kuralları
+
+Premium kullanıcı kendi hatırlatma/alarm sesini yükleyebilir.
+
+Kurallar:
+- Ses dosyası sadece kullanıcının telefonunda tutulur.
+- Sunucuya yüklenmez.
+- Her bildirim/hatırlatma için en fazla 1 özel ses seçilebilir.
+- Kullanıcı her maç için ayrı ses seçebilir.
+- Desteklenen formatlar mp3 ve aac olur.
+- Maksimum süre 15 saniyedir.
+- Özel ses öncelikli olarak sesli alarm / local hatırlatma için kullanılır.
+- Push notification sesi olarak platform izin verirse kullanılır.
+- Platform izin vermiyorsa push notification varsayılan sistem sesiyle gönderilir.
+- Kullanıcıya özel sesin her push notification'da kesin çalacağı vaat edilmez.
+- Kullanıcının yüklediği ses dosyasının yasal kullanım sorumluluğu kullanıcıya aittir.
+- Telifli müzik, taraftar marşı veya üçüncü kişilere ait seslerin kullanımı Kullanım Koşulları'nda açıkça kullanıcı sorumluluğu olarak belirtilmelidir.
+
+Dosya bozuksa:
+Dosya bozuk, lütfen değiştirin.
+
+Format desteklenmiyorsa:
+Bu ses formatı desteklenmiyor. Lütfen MP3 veya AAC formatında bir dosya seçin.
+
+Dosya 15 saniyeden uzunsa kullanıcıya şu seçenekler sunulur:
+- İlk 15 saniyeyi kullan
+- Başka dosya seç
+
+Alarm davranışı:
+- Ses 15 saniyeye kadar çalar.
+- Kullanıcı Durdur derse hemen durur.
+- Kullanıcı dokunmazsa 15 saniye sonunda otomatik durur.
+- Ses çalınamazsa varsayılan sistem sesi kullanılır.
+
+
+Maç Değişikliği Bildirimleri
+
+Ayarlar menüsünde Maç değişiklikleri bölümü bulunur.
+
+Kullanıcı ayrı ayrı şu değişiklikler için davranış seçebilir:
+- Maç saati değişirse
+- Maç ertelenirse
+- Maç iptal edilirse
+- Yeni maç eklenirse
+
+Maç tamamlanırsa bildirim gönderilmez.
+Tamamlanan maç cache'te güncellenir, widget'tan kaldırılır ve sıradaki maç yukarı taşınır.
+
+Varsayılan davranış:
+- Kullanıcının verdiği bildirim izinleri neyse değişiklikler onunla bildirilir.
+- Push izni varsa push gönderilir.
+- Sesli uyarı izni varsa kullanıcı tercihine göre sesli uyarı verilebilir.
+- İzin yoksa sadece uygulama/widget/cache güncellenir.
+
+Bildirim gruplama:
+- 1 veya 2 maç değiştiyse tekil bildirim gönderilebilir.
+- 3 veya daha fazla maç değiştiyse özet bildirim gönderilir.
+- Aynı lig/turnuva içindeki toplu değişiklikler tek bildirimde özetlenir.
+- Kullanıcı özet bildirime tıklarsa değişiklik detayları ekranını görür.
+
+Alarm güncelleme:
+- Maç saati değişirse eski alarm iptal edilir ve yeni saate göre yeniden kurulur.
+- Maç ertelenirse ve yeni saat belli değilse alarm iptal edilir.
+- Maç ertelenirse ve yeni saat belliyse alarm yeni saate göre yeniden kurulur.
+- Maç iptal edilirse alarm ve canlı geri sayım iptal edilir.
+
+
+Paylaşım Kuralları
+
+Freemium ve premium kullanıcı maç paylaşabilir.
+
+Paylaşımda bulunacaklar:
+- Ev sahibi takım
+- Deplasman takımı
+- Maç günü
+- Maç saati
+- Sezon / Lig / Turnuva
+- Takvime ekle bağlantısı
+- Uygulamada aç bağlantısı
+
+Paylaşım saati paylaşan kişinin timezone'una göre yazılır.
+
+Freemium ve premium paylaşım metni aynı yapıda olur.
+Ayrıca reklam/imza eklenmez.
+Uygulamada aç bağlantısı doğal tanıtım görevi görür.
+
+Takvime ekle bağlantısı .ics dosyası/linki olarak paylaşım mesajında yer alır.
+Uygulama içinde normal bir Takvime ekle butonu bulunmaz.
+Uygulamanın ana hatırlatma sistemi telefon takvimine bağlı değildir.
+
+Uygulamada aç bağlantısı:
+- Uygulama yüklüyse ilgili maç detay ekranını açar.
+- Kullanıcı freemium ise freemium maç detay ekranını görür.
+- Kullanıcı premium ise premium maç detay ekranını görür.
+- Uygulama yüklü değilse Android için Play Store'a, iOS için App Store'a yönlendirir.
+
+Freemium kullanıcı paylaşılan maç kendi takip hedefinin dışında ise:
+- Maç detayını görebilir.
+- Takip edemez.
+- Hatırlatma kuramaz.
+- Premium satın alma mesajı ve butonu görür.
+
+
+Maç Detay Ekranı
+
+Widget, bildirim ve paylaşım linki aynı maç detay ekranına gider.
+Paylaşımdan geldiği için farklı bir özel ekran açılmaz.
+
+Maç detay ekranında:
+- Maç bilgileri görünür.
+- Maç başladıysa temel skor görünür.
+- Canlı maç detayı, kadro, istatistik ve olay akışı gösterilmez.
+- Hatırlatma durumu görünür.
+- Hatırlatma aktif/pasif yapılabilir.
+- Hatırlatma saati değiştirilebilir.
+- Premium kullanıcı birden fazla hatırlatma ekleyebilir.
+- Premium kullanıcı özel ses seçebilir/yükleyebilir.
+- Maç paylaşılabilir.
+- Bu maç takipten çıkarılabilir.
+- Bu takım/lig/turnuva takipten çıkarılabilir.
+
+İki farklı çıkartma aksiyonu net ayrılır:
+1. Bu maçı takipten çıkar
+2. Bu takım/ligi/turnuvayı takipten çıkar
+
+Tüm çıkartma işlemleri onay gerektirir.
+Onay metinleri sade, kısa, net ve anlaşılır olmalıdır.
+
+
+Hesabımı Sil
+
+Hesabımı sil butonu zorunlu bulunur.
+
+Bulunacağı yerler:
+- Ayarlar > Hesabım
+- Premium'dan freemium'a düşen kullanıcı için seçim ekranı
+
+Hesap silme işlemi kullanıcı onayından sonra hemen gerçekleşir.
+
+Silme öncesi kullanıcıya şunlar gösterilir:
+- Hesap ve kullanıcı verileri silinir.
+- Takip edilen takım/lig/turnuva/maçlar silinir.
+- Hatırlatmalar silinir.
+- Widget ayarları silinir.
+- Yüklenen görseller silinir.
+- Bu işlem geri alınamaz.
+- Aktif abonelik varsa hesabı silmek aboneliği otomatik iptal etmeyebilir.
+- Abonelik iptali için App Store / Google Play abonelik yönetim ekranına gidilmelidir.
+
+Butonlar:
+- Vazgeç
+- Aboneliği Yönet
+- Hesabımı Sil

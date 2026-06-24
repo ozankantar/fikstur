@@ -1,0 +1,396 @@
+Mobil Arayüz ve Widget Kararları
+
+Genel Arayüz İlkeleri
+
+Uygulama çok akıcı, hızlı ve kullanımı kolay olmalıdır.
+Geniş kullanıcı kitlesine hitap edeceği için ekranlar sade, kısa, net ve anlaşılır olmalıdır.
+Onay butonları tasarımı bozmayacak şekilde gösterilmelidir.
+Silme, takipten çıkarma, sıfırlama ve hesap silme gibi işlemler mutlaka onay gerektirir.
+
+Uygulama ilk açılışta pazarlama sayfası gibi davranmamalıdır.
+Kullanıcıyı hızlıca takım/turnuva arama ve takip kurma akışına götürmelidir.
+
+Uygulama baştan i18n destekli tasarlanmalıdır.
+Hiçbir kullanıcı metni doğrudan ekrana sabit yazılmamalıdır.
+Tüm kullanıcı metinleri dil değişkenlerinden / localization dosyalarından gelmelidir.
+
+Başlangıç dilleri:
+- Türkçe
+- İngilizce
+- Fransızca
+- Rusça
+- Arapça
+- Almanca
+
+Sistem dili destekleniyorsa uygulama o dille açılır.
+Sistem dili desteklenmiyorsa İngilizce fallback kullanılır.
+Kullanıcı isterse uygulama içinden dili değiştirebilir.
+
+Arapça Dil Desteği ve RTL Kuralları
+
+Arapça dil desteği V1 kapsamındadır.
+Arapça seçildiğinde uygulama sağdan sola RTL düzende çalışmalıdır.
+
+Kurallar:
+- Ekran akışı RTL düzene uyumlu olmalıdır.
+- Liste satırları sağdan sola hizalanmalıdır.
+- Maç satırlarında ev sahibi/deplasman bilgisi karışmamalıdır.
+- Takım adları, lig/turnuva adları ve tarih/saat metinleri taşmamalıdır.
+- Uzun Arapça metinler buton ve kart tasarımını bozmamalıdır.
+- Geri/ileri okları ve yön ifade eden ikonlar RTL düzende doğru yöne dönmelidir.
+- Nötr ikonlar aynı kalabilir.
+- Saat yönü, spinner/loading, süre dolumu ve dairesel ilerleme ikonları RTL düzende tersine çevrilmez.
+- İlerleme çubuğu gibi zaman/ilerleme ifade eden bileşenler tasarım kararına göre test edilir; otomatik ters çevrilmez.
+- Sayılar ve tarih formatı cihaz locale ayarına göre gösterilmelidir.
+- Kullanıcı uygulama dilini Arapça seçse bile maç saatleri cihaz timezone'una göre hesaplanmaya devam eder.
+- Widgetlar Arapça ve RTL düzende test edilmelidir.
+- Canlı Maç Geri Sayımı / Live Activities desteklenen cihazlarda Arapça ve RTL düzende test edilmelidir.
+- Bildirim metinleri Arapça dil dosyalarından gelmelidir.
+- Paylaşım metni Arapça dil seçiliyken Arapça üretilmelidir.
+
+
+Ana Ekran
+
+Kullanıcı uygulamayı açtığında:
+- Yeni kullanıcı ise arama ekranını görür.
+- Freemium ve takip seçmiş kullanıcı ise takip ettiği takım/lig/turnuva ekranını görür.
+- Premium kullanıcı ise takip ettiği tüm hedefleri görebileceği ana takip ekranını görür.
+- Premium'dan freemium'a düşmüş ve seçim bekliyorsa 1 takip hedefi seçme ekranını görür.
+
+Ana ekranda takip edilenler listesi bulunmalıdır.
+Bu liste dropdown/accordion gibi açılır şekilde olabilir.
+
+Örnek yapı:
+Galatasaray - Süper Lig 2026-2027
+  Yaklaşan maçlar
+  Hatırlatma ayarları
+  Widget durumu
+  Takipten çıkar
+
+Dünya Kupası 2026
+  Yaklaşan maçlar
+  Takip edilen maçlar
+  Hatırlatma ayarları
+
+Kullanıcı listedeki butonlarla ilgili işlemleri yapabilmelidir.
+
+
+Arama Ekranı
+
+Varsayılan arama ekranı boş kalabilir.
+Kullanıcı takım veya turnuva arayabilir.
+
+Takım arama sonucu formatı:
+Takım, Turnuva / Sezon
+
+Örnek:
+Galatasaray, Türkiye Süper Lig / 2026-2027
+Galatasaray, Şampiyonlar Ligi / 2026-2027
+
+Turnuva arama sonucu formatı:
+Turnuva, Sezon
+
+Örnek:
+Dünya Kupası, 2026
+Şampiyonlar Ligi, 2026-2027
+
+Arama sonuçları kategori başlıklarıyla ayrılmaz.
+Tek sade sonuç listesi kullanılır.
+
+
+Onboarding Arayüzü
+
+Yeni kullanıcı için onboarding wizard gibi çalışır.
+
+Temel akış:
+1. Açılış ekranı
+2. Takım/turnuva arama
+3. Takip hedefi seçme
+4. Takip işlemini tamamlama
+5. İsteğe bağlı hatırlatma kurma
+6. İsteğe bağlı widget ayarlama
+7. Kullanıcı premium değilse tek sayfalık premium avantaj ekranı
+
+Premium teklif onboarding sonunda gösterilir.
+Kullanıcı takım/turnuva seçmeden premium teklifiyle sıkıştırılmaz.
+
+Onboarding sırasında hatırlatma kurmak zorunlu değildir.
+
+Onboarding içinde yasal kabul metni bulunmalıdır.
+Metin sade olmalıdır:
+Devam ederek Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul etmiş olursun.
+
+Kullanım Koşulları ve Gizlilik Politikası bağlantıları tıklanabilir olmalıdır.
+Apple/Google ile giriş ve premium satın alma öncesinde de bu bağlantılar erişilebilir olmalıdır.
+
+Analitik, reklam veya pazarlama izni gerekiyorsa bu izinler yasal kabulden ayrı ele alınmalıdır.
+
+
+Ayarlar Menüsü
+
+Ayarlar menüsünde şu bölümler bulunur:
+
+1. Hesabım
+2. Bildirimler
+3. Widget
+4. Takiplerim
+5. Destek
+6. Gizlilik ve Yasal
+7. Çıkış Yap
+8. Hesabımı Sil
+
+
+Gizlilik ve Yasal
+
+Gizlilik ve Yasal altında bulunacaklar:
+- Kullanım Koşulları
+- Gizlilik Politikası
+- KVKK/GDPR bilgilendirmesi
+- Veri işleme ve saklama bilgisi
+- Hesap ve veri silme bilgisi
+- Uygulama sürümü
+
+
+Hesabım
+
+Hesabım altında bulunacaklar:
+- Giriş yapılan hesap türü: Apple / Google
+- Premium durumu
+- Plan tipi: aylık / yıllık
+- Yenileme tarihi veya bitiş tarihi
+- Aboneliği yönet
+- Satın almaları geri yükle
+- Verilerimi geri yükle
+- Destek ile iletişime geç
+- Hesabımı sil
+
+Ödeme geçmişi veya detaylı fatura bilgisi uygulama içinde gösterilmek zorunda değildir.
+Bu bilgiler App Store / Google Play üzerinden yönetilir.
+
+
+Bildirimler
+
+Bildirimler altında:
+- Bildirim tipi seçimi
+- Push notification izni durumu
+- Sesli alarm izni durumu
+- Android pil optimizasyonu/alarm güvenilirliği durumu
+- Maç değişikliği bildirim tercihleri
+- Hatırlatma yöntemi
+- Hatırlatma ayarlarını sıfırla
+
+Maç değişikliği bildirimleri ayrı ayrı yönetilir:
+- Maç saati değişirse
+- Maç ertelenirse
+- Maç iptal edilirse
+- Yeni maç eklenirse
+
+Maç tamamlanırsa bildirim gönderilmez.
+
+Android cihazlarda Bildirimler altında Pil Optimizasyonu Rehberi bulunmalıdır.
+Bu rehber kullanıcıyı korkutmadan şunu anlatır:
+- Bazı Android cihazlarda pil tasarrufu sesli alarmı geciktirebilir.
+- Bildirim ve alarm izinleri açık olmalıdır.
+- Kullanıcı isterse uygulamayı pil optimizasyonundan hariç tutabilir.
+- Cihaz üreticisine göre kısa yönlendirme gösterilebilir.
+
+
+Widget Ayarları
+
+Widget ayarlarında:
+- Kullanılacak widget boyutu/tipi
+- Widget'ta gösterilecek takip kapsamı
+- Premium kullanıcı için canlı maç geri sayımı ayarı
+
+İlk sürümde ekstra 5 farklı tema/tasarım seçimi yapılmayacak.
+Tek, iyi tasarlanmış ve sistemle uyumlu widget tasarımı kullanılacak.
+
+Freemium kullanıcı premium widget özelliği seçmeye çalışırsa premium satın alma mesajı ve butonu görür.
+
+
+Canlı Maç Geri Sayımı
+
+Canlı maç geri sayımı widget'tan farklıdır.
+Widget kalıcı ana ekran öğesidir.
+Canlı maç geri sayımı ise hatırlatma kurulan maç için geçici kilit ekranı / canlı bildirim deneyimidir.
+
+Premium kullanıcı için V1'de yer alır.
+Freemium kullanıcı için kapalıdır.
+
+Kullanım:
+- Sadece hatırlatma kurulan maçlarda çalışır.
+- Varsayılan olarak maçtan 3 saat önce başlar.
+- Maç başladığında Oynanıyor durumunu gösterir.
+- Maç tamamlanınca veya süre dolunca kapanır.
+- Destekleyen cihazlarda çalışır.
+- Cihaz veya işletim sistemi desteklemiyorsa standart widget ve hatırlatma davranışı devam eder.
+
+Maç detay ekranında premium kullanıcı için:
+- Canlı geri sayımı göster
+
+kontrolü bulunabilir.
+
+Ayarlar > Widget altında:
+- Canlı Maç Geri Sayımı
+
+ayarı bulunabilir.
+
+
+Widget Genel Mantığı
+
+Widget iOS ve Android işletim sistemlerinin doğal bir parçası gibi görünmelidir.
+Widget tasarımı light theme ve dark theme ile uyumlu olmalıdır.
+Sistem temasına otomatik uyum sağlanmalıdır.
+Takım renkleri widget tasarımının ana parçası olarak kullanılmayacaktır.
+
+Sebep:
+- Tüm takımların doğru renklerini bilmek zordur.
+- Renkler kaynaklara göre değişebilir.
+- Okunabilirlik sorunu çıkarabilir.
+- Bakım yükü artar.
+
+Widget nötr sistem tasarımı kullanır.
+Takım logoları görsel kimlik olarak kullanılır.
+Logo yoksa fallback ikon üretilmez; sadece takım adı yazılır.
+Logo yokken boş logo alanı bırakılmaz.
+
+Aktif takipler otomatik olarak widget veri kaynağına dahil olur.
+Widget'a dahil et / çıkar gibi ayrı bir kullanıcı ayarı ilk sürümde olmayacaktır.
+
+Ancak freemium ve premium widget davranışı farklıdır.
+Aktif takipler aynı olsa bile widget'ın göstereceği içerik kullanıcının paketine göre belirlenir.
+
+Freemium:
+- Sadece 1 aktif takip olabilir.
+- Widget bu aktif takipten sıradaki maçı gösterir.
+- Widget boyutu ne olursa olsun sonraki maçlar gösterilmez.
+
+Premium:
+- Birden fazla aktif takip olabilir.
+- Widget tüm aktif takiplerden maçları birleştirir.
+- En yakın maç büyük gösterilir.
+- Widget boyutuna göre sonraki maçlar da gösterilir.
+
+
+Widget İçerik Kuralları
+
+Sıradaki maç her zaman diğerlerinden daha büyük gösterilir.
+
+Maç satırı içeriği:
+- Ev sahibi takım logosu varsa logo
+- Ev sahibi takım adı
+- Deplasman takım logosu varsa logo
+- Deplasman takım adı
+- Maç günü ve saati
+- Sezon / Lig / Turnuva
+- Hatırlatma aktif işareti
+
+Sıradaki maçta ayrıca maça kalan süre / durum gösterilir.
+
+Geri sayım örnekleri:
+- 2 gün 4 saat
+- 13 saat 33 dk
+- 2 saat 4 dk
+- 40 dk
+- 1 dk
+- Oynanıyor
+
+Yaklaşan diğer maçlarda geri sayım gösterilmez.
+Tamamlanan maç widget'tan kaldırılır.
+Sonraki maç sıradaki maç olarak yukarı taşınır.
+
+Maç durumu veri kaynağında varsa gerçek durum kullanılır.
+Yoksa başlangıç saatine göre tahmini durum kullanılabilir.
+Bu karar veri kaynağı netleşince tekrar değerlendirilecek.
+
+
+Freemium Widget
+
+Freemium kullanıcı widget'ta sadece sıradaki maçı görür.
+Widget boyutu ne olursa olsun sonraki maçlar gösterilmez.
+
+Freemium widget'ta:
+- Sıradaki maç
+- Maç günü ve saati
+- Takımlar
+- Lig/sezon/turnuva
+- Hatırlatma aktif işareti
+- Sıradaki maç için geri sayım/durum
+
+Freemium'da gösterilmeyecekler:
+- Sonraki maçlar
+- Tasarım seçimi
+- Çoklu takip görünümü
+
+
+Premium Widget
+
+Premium kullanıcı widget'ta takip ettiği tüm takım/lig/turnuva/maçları kapsayan en yakın maçları görür.
+
+Widget boyutlarına göre:
+- Küçük widget: tüm takiplerden en yakın 1 maç
+- Orta widget: tüm takiplerden en yakın maç + sonraki 1 maç
+- Büyük widget: tüm takiplerden en yakın maç + sonraki 3 maç
+
+Takip edilen tüm maçlar başlangıç zamanına göre birleştirilip sıralanır.
+En yakın maç her zaman büyük gösterilir.
+
+Aynı saatte birden fazla takip edilen maç varsa:
+- Büyük gösterilecek maç kullanıcının ilk takip etmeye başladığı takım/lig/turnuva üzerinden seçilir.
+- Diğer aynı saatli maçlar küçük listede gösterilir.
+
+Bu sıralama için takip kayıtlarında followedAt tutulmalıdır.
+
+
+Widget Tıklama Davranışı
+
+Widget'ta hangi maça tıklanırsa o maçın detay ekranı açılır.
+Büyük maç alanına tıklanırsa o maçın detay ekranı açılır.
+Küçük listedeki maç tıklanırsa o maçın detay ekranı açılır.
+
+Widget'ta boş alan / arka plan / genel başlık alanına tıklanırsa uygulamanın ana açılış ekranı açılır.
+
+Ana açılış ekranı kullanıcının durumuna göre doğru ekranı gösterir.
+
+
+Widget Güncelliği
+
+Sunucu fikstürün ana kaynağıdır.
+Uygulama takip edilen maçları cihaz cache'ine alır.
+Widget sunucudan veri çekmez.
+Widget cihazdaki cache'i okur.
+
+Maç saati, erteleme, iptal gibi kritik değişikliklerde sunucu cihaza silent push tetik gönderir.
+Silent push öncelikle widget'ta görünen maçlar için kullanılır.
+Uygulama silent push alınca cache'i günceller ve widget yenilenir.
+
+Silent push ulaşmazsa yedek kontrol yapılır.
+Uygulama internet bağlantısı varsa günde birkaç defa widget'ta görünen maçların güncelliğini kontrol eder.
+
+Önerilen kontrol saatleri kullanıcının yerel saatine göre:
+- 07:00
+- 12:00
+- 19:00
+- 23:59
+
+Kontrol sadece widget'ta görünen maçlar için yapılır.
+Maçlar tek tek sorgulanmaz.
+Widget'ta görünen maç ID'leri tek API isteğiyle sunucuya gönderilir.
+Sunucu sadece değişen maçları döner.
+
+Kullanıcı uygulamada bir takım/lig/turnuva fikstürüne girerse o ekranın verileri arka planda güncellik kontrolünden geçer.
+
+
+Takım Logosu
+
+Kullanıcı takım logosu yüklemeyecektir.
+Takım logoları API-Football verisinden alınır ve bizim backend üzerinden uygulamaya verilir.
+
+Kurallar:
+- Widget arka planı olarak görsel kullanılmaz.
+- Geniş/dikdörtgen widget görseli kullanılmaz.
+- Takım logosu varsa widget içinde belirlenmiş küçük logo alanında gösterilir.
+- Logo yoksa fallback ikon üretilmez; sadece takım adı yazılır.
+- Takım logoları cihaz cache'inde tutulur.
+- Uygulama her açılışta logo için tekrar istek atmaz.
+- Logo URL veya versiyon bilgisi değişirse yeni logo indirilir.
